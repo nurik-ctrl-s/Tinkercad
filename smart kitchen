@@ -1,0 +1,75 @@
+#include <Servo.h>
+
+Servo servo_9;
+
+const int buzzerPin = 2;   
+const int motorPin  = 3;   
+const int sensorPin = 5;   
+const int lampPin   = 6;   
+const int servoPin  = 9;   
+
+const int gasPin    = A0;  
+const int tempPin   = A1;  
+
+const int GAS_THRESHOLD        = 140;  
+const float TEMP_FAN_THRESHOLD = 30.0; 
+
+float readTempC(int raw) {
+  float voltage = raw * (5.0 / 1023.0);
+  return (voltage - 0.5) * 100.0;
+}
+
+void setup() {
+  pinMode(buzzerPin, OUTPUT);
+  pinMode(motorPin, OUTPUT);
+  pinMode(sensorPin, INPUT);
+  pinMode(lampPin, OUTPUT);
+  pinMode(tempPin, INPUT);
+
+  digitalWrite(lampPin, LOW);
+  analogWrite(motorPin, 0);
+
+  servo_9.attach(servoPin, 500, 2500);
+  servo_9.write(0);
+
+  Serial.begin(9600);
+}
+
+void loop() {
+  int objectDetected = digitalRead(sensorPin);
+  int gasValue = analogRead(gasPin);
+  int tempRaw  = analogRead(tempPin);
+  float tempC  = readTempC(tempRaw);
+
+  if (objectDetected == HIGH) {
+    digitalWrite(lampPin, HIGH);
+  } else {
+    digitalWrite(lampPin, LOW);
+  }
+
+  if (gasValue >= GAS_THRESHOLD) {
+    servo_9.write(120);
+    tone(buzzerPin, 400);
+    analogWrite(motorPin, 255);
+  } else {
+    servo_9.write(0);
+    noTone(buzzerPin);
+
+    if (tempC > TEMP_FAN_THRESHOLD) {
+      int motorSpeed = map((int)tempC, 30, 80, 80, 255);
+      motorSpeed = constrain(motorSpeed, 0, 255);
+      analogWrite(motorPin, motorSpeed);
+    } else {
+      analogWrite(motorPin, 0);
+    }
+  }
+
+  Serial.print("Detected: ");
+  Serial.print(objectDetected);
+  Serial.print(" | TempC: ");
+  Serial.print(tempC, 1);
+  Serial.print(" C | Gas: ");
+  Serial.println(gasValue);
+
+  delay(200);
+}
