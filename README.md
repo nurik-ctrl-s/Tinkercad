@@ -11,3 +11,5 @@ Smart kitchen
 <img width="1033" height="705" alt="image" src="https://github.com/user-attachments/assets/00f730e9-da02-4a7e-9482-f89cc4195f17" />
 Car project 
 <img width="961" height="597" alt="image" src="https://github.com/user-attachments/assets/e7ed0db4-0f93-4c25-9fb6-96fe190bf602" />
+lesson 13
+<img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/7637e848-3188-4e81-89a1-92db8da69aa7" />
