@@ -1,0 +1,58 @@
+#include <CapacitiveSensor.h>
+
+const int sendPin = 2;
+const int buzzerPin = 5;
+const int touchCount = 4;
+
+const int sensorPins[touchCount] = {A0, A1, A2, A3};
+const int ledPins[touchCount]    = {6, 7, 8, 9};
+
+// Частоты нот: C5, D5, E5, G5
+const int notes[touchCount] = {523, 587, 659, 784};
+
+CapacitiveSensor sensors[touchCount] = {
+  CapacitiveSensor(sendPin, sensorPins[0]),
+  CapacitiveSensor(sendPin, sensorPins[1]),
+  CapacitiveSensor(sendPin, sensorPins[2]),
+  CapacitiveSensor(sendPin, sensorPins[3])
+};
+
+const long touchThreshold = 150; // Подберите под длину проводов и размер фольги
+
+void setup() {
+  Serial.begin(9600);
+
+  for (int i = 0; i < touchCount; i++) {
+    pinMode(ledPins[i], OUTPUT);
+    digitalWrite(ledPins[i], LOW);
+    sensors[i].set_CS_AutocaL_Millis(0xFFFFFFFF); // Отключаем автокалибровку для стабильности
+  }
+}
+
+void loop() {
+  int activeNote = 0;
+
+  for (int i = 0; i < touchCount; i++) {
+    long value = sensors[i].capacitiveSensor(30);
+
+    if (value > touchThreshold) {
+      digitalWrite(ledPins[i], HIGH);
+      if (activeNote == 0) {
+        activeNote = notes[i]; // Берём первую нажатую ноту (без «каши» из аккордов)
+      }
+    } else {
+      digitalWrite(ledPins[i], LOW);
+    }
+
+    Serial.print(value);
+    Serial.print(i < touchCount - 1 ? "\t" : "\n");
+  }
+
+  if (activeNote > 0) {
+    tone(buzzerPin, activeNote);
+  } else {
+    noTone(buzzerPin);
+  }
+
+  delay(20);
+}
